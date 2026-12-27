@@ -2,7 +2,7 @@ export interface PositiveNewsItem {
   id: string;
   title: string;
   summary: string;
-  url: string;
+  url?: string;
   source: string;
   category: string;
   publishedAt: string;
@@ -46,12 +46,11 @@ const FEED_SOURCES: FeedSource[] = [
   },
 ];
 
-const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue">[] = [
+const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue" | "url">[] = [
   {
     title: "Global renewable electricity capacity crosses another record milestone",
     summary:
       "Solar and wind installations expanded faster than any energy source in history, bringing cleaner air and lower power costs to millions of homes worldwide.",
-    url: "https://www.goodnewsnetwork.org/",
     source: "Good News Network",
     category: "Clean Energy",
     publishedAt: "Daily Archive",
@@ -60,7 +59,6 @@ const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue">[] = [
     title: "Coral reef restoration teams report thriving new colonies after heat-resilient seeding",
     summary:
       "Marine biologists planting lab-nurtured coral fragments observed rapid natural spawning across restored reef stretches, bringing back schools of reef fish.",
-    url: "https://happyeconews.com/",
     source: "Happy Eco News",
     category: "Oceans",
     publishedAt: "Daily Archive",
@@ -69,7 +67,6 @@ const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue">[] = [
     title: "Community libraries of things help neighbors share tools, bikes, and instruments",
     summary:
       "Hundreds of cities now run lending libraries where residents borrow everything from sewing machines to telescopes for free, cutting waste and building friendships.",
-    url: "https://reasonstobecheerful.world/",
     source: "Reasons to be Cheerful",
     category: "Community",
     publishedAt: "Daily Archive",
@@ -78,7 +75,6 @@ const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue">[] = [
     title: "Urban rewilding turns former concrete parking lots into cool pocket forests",
     summary:
       "Tiny dense native forests planted across city neighborhoods are lowering summer street temperatures and welcoming pollinators back into urban centers.",
-    url: "https://www.optimistdaily.com/",
     source: "The Optimist Daily",
     category: "Cities",
     publishedAt: "Daily Archive",
@@ -87,7 +83,6 @@ const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue">[] = [
     title: "Endangered sea turtle nesting counts climb to multi-decade highs along protected coasts",
     summary:
       "Years of community beach patrols, dimmer coastal lighting, and safer fishing nets have helped green and loggerhead turtle populations rebound dramatically.",
-    url: "https://www.goodnewsnetwork.org/",
     source: "Good News Network",
     category: "Wildlife",
     publishedAt: "Daily Archive",
@@ -96,7 +91,6 @@ const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue">[] = [
     title: "Open-source prosthetics labs deliver custom 3D-printed hands to children at no cost",
     summary:
       "Volunteer engineers and designers across dozens of countries collaborate online to print lightweight, colorful assistive devices tailored for growing kids.",
-    url: "https://reasonstobecheerful.world/",
     source: "Reasons to be Cheerful",
     category: "Health",
     publishedAt: "Daily Archive",
@@ -105,7 +99,6 @@ const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue">[] = [
     title: "Intergenerational housing pairs university students with seniors for mutual support",
     summary:
       "Shared living programs reduce loneliness for older adults while offering affordable rent to students, creating lasting bonds across generations.",
-    url: "https://www.optimistdaily.com/",
     source: "The Optimist Daily",
     category: "Kindness",
     publishedAt: "Daily Archive",
@@ -114,7 +107,6 @@ const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue">[] = [
     title: "River cleanup barriers intercept tons of floating plastic before it reaches the sea",
     summary:
       "Solar-powered autonomous skimmers stationed in major urban rivers are capturing waste daily and routing sorted materials back into recycled products.",
-    url: "https://happyeconews.com/",
     source: "Happy Eco News",
     category: "Planet",
     publishedAt: "Daily Archive",
@@ -123,7 +115,6 @@ const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue">[] = [
     title: "Scientists develop biodegradable packaging made from seaweed that dissolves harmlessly",
     summary:
       "Fast-growing kelp farms absorb carbon while supplying raw material for flexible, compostable food wrappers that replace single-use plastics.",
-    url: "https://happyeconews.com/",
     source: "Happy Eco News",
     category: "Innovation",
     publishedAt: "Daily Archive",
@@ -132,7 +123,6 @@ const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue">[] = [
     title: "Night trains make a comeback across Europe as travelers embrace low-carbon journeys",
     summary:
       "New sleeper routes connect major capitals overnight, letting passengers wake up in a new city with a fraction of the emissions of short-haul flights.",
-    url: "https://reasonstobecheerful.world/",
     source: "Reasons to be Cheerful",
     category: "Travel",
     publishedAt: "Daily Archive",
@@ -141,7 +131,6 @@ const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue">[] = [
     title: "Free repair cafes save thousands of everyday appliances from landfills each weekend",
     summary:
       "Skilled volunteers sit beside neighbors to fix toasters, bicycles, and headphones together, passing along practical repair skills over coffee.",
-    url: "https://www.optimistdaily.com/",
     source: "The Optimist Daily",
     category: "Community",
     publishedAt: "Daily Archive",
@@ -150,7 +139,6 @@ const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue">[] = [
     title: "Migratory songbirds return in greater numbers to restored wetland sanctuaries",
     summary:
       "Reconnected floodplains and native marsh grasses provide vital resting stops along continental flyways, boosting biodiversity across entire valleys.",
-    url: "https://www.goodnewsnetwork.org/",
     source: "Good News Network",
     category: "Nature",
     publishedAt: "Daily Archive",
@@ -159,7 +147,6 @@ const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue">[] = [
     title: "Solar-powered microgrids bring reliable refrigeration and light to remote clinics",
     summary:
       "Rural health posts can now store vaccines safely and run diagnostic equipment around the clock thanks to compact battery-backed solar arrays.",
-    url: "https://reasonstobecheerful.world/",
     source: "Reasons to be Cheerful",
     category: "Global Health",
     publishedAt: "Daily Archive",
@@ -168,7 +155,6 @@ const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue">[] = [
     title: "City rooftop farms supply fresh greens directly to neighborhood school cafeterias",
     summary:
       "Hydroponic greenhouses atop urban buildings harvest crisp vegetables year-round while insulating roofs and teaching students where food comes from.",
-    url: "https://www.optimistdaily.com/",
     source: "The Optimist Daily",
     category: "Food",
     publishedAt: "Daily Archive",
@@ -177,7 +163,6 @@ const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue">[] = [
     title: "Global literacy and primary school enrollment continue steady multi-decade gains",
     summary:
       "Expanded access to local schools, solar study lamps, and free digital textbooks is opening new opportunities for young learners everywhere.",
-    url: "https://www.goodnewsnetwork.org/",
     source: "Good News Network",
     category: "Education",
     publishedAt: "Daily Archive",
@@ -186,7 +171,6 @@ const CURATED_FALLBACK_POOL: Omit<PositiveNewsItem, "id" | "accentHue">[] = [
     title: "Wildlife highway overpasses dramatically reduce road collisions and reunite habitats",
     summary:
       "Vegetated bridges spanning busy motorways allow deer, bears, and small mammals to cross safely, restoring ancient seasonal migration corridors.",
-    url: "https://happyeconews.com/",
     source: "Happy Eco News",
     category: "Conservation",
     publishedAt: "Daily Archive",

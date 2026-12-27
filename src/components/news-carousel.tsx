@@ -74,10 +74,17 @@ export function NewsCarousel({
   // Wheel / trackpad scrolling through the 3D rainbow world
   useEffect(() => {
     const handleWheel = (event: WheelEvent) => {
-      const delta =
+      const rawDelta =
         Math.abs(event.deltaY) >= Math.abs(event.deltaX)
           ? event.deltaY
           : event.deltaX;
+      const modeScale =
+        event.deltaMode === 1
+          ? 20
+          : event.deltaMode === 2
+            ? window.innerHeight
+            : 1;
+      const delta = rawDelta * modeScale;
 
       if (Math.abs(delta) < 18) return;
 
@@ -123,7 +130,7 @@ export function NewsCarousel({
 
   return (
     <div
-      className="fixed inset-0 z-20 flex flex-col justify-between px-4 py-6 sm:px-8 sm:py-8 select-none"
+      className="flex h-full w-full flex-col justify-between overflow-hidden px-4 py-4 sm:px-8 sm:py-8 select-none"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -170,7 +177,7 @@ export function NewsCarousel({
 
         {/* 3D Perspective Cards */}
         <div
-          className="relative mx-2 flex h-[380px] w-full max-w-2xl items-center justify-center sm:mx-6 sm:h-[360px]"
+          className="relative mx-2 flex min-h-0 h-full max-h-[380px] w-full max-w-2xl items-center justify-center sm:mx-6 sm:max-h-[360px]"
           style={{ perspective: "1200px" }}
         >
           {loading && items.length === 0 ? (
@@ -196,6 +203,7 @@ export function NewsCarousel({
               return (
                 <article
                   key={item.id}
+                  aria-hidden={!isCurrent}
                   onClick={() => {
                     if (!isCurrent) goTo(idx);
                   }}
@@ -248,28 +256,35 @@ export function NewsCarousel({
                       {item.publishedAt}
                     </span>
 
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-4 py-2 text-xs font-semibold text-white shadow-md transition hover:scale-[1.03] hover:bg-slate-800 active:scale-95"
-                    >
-                      <span>Read story</span>
-                      <svg
-                        width="13"
-                        height="13"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.4"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
+                    {item.url ? (
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        tabIndex={isCurrent ? 0 : -1}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-4 py-2 text-xs font-semibold text-white shadow-md transition hover:scale-[1.03] hover:bg-slate-800 active:scale-95"
                       >
-                        <path d="M7 17L17 7" />
-                        <path d="M7 7h10v10" />
-                      </svg>
-                    </a>
+                        <span>Read story</span>
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.4"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M7 17L17 7" />
+                          <path d="M7 7h10v10" />
+                        </svg>
+                      </a>
+                    ) : (
+                      <span className="text-xs font-medium text-slate-400">
+                        Curated highlight
+                      </span>
+                    )}
                   </div>
                 </article>
               );

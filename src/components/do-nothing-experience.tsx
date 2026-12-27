@@ -179,7 +179,7 @@ export function DoNothingExperience() {
 
       {/* Layer 2: Browsable 8 Daily Positive News Stories */}
       {phase === "world" && (
-        <div className="animate-world-fade-in">
+        <div className="animate-world-fade-in fixed inset-0 z-20">
           <NewsCarousel
             items={news}
             date={newsDate}
