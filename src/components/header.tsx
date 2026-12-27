@@ -103,9 +103,12 @@ export function Header() {
 
       {/* Mobile menu */}
       <div
+        inert={!open}
         className={cn(
-          "overflow-hidden border-t border-card-border bg-background/95 backdrop-blur-xl transition-all duration-300 lg:hidden",
-          open ? "max-h-96" : "max-h-0 border-t-0",
+          "border-t border-card-border bg-background/95 backdrop-blur-xl transition-all duration-300 lg:hidden",
+          open
+            ? "max-h-[calc(100svh-4rem)] overflow-y-auto"
+            : "max-h-0 overflow-hidden border-t-0",
         )}
       >
         <Container className="flex flex-col gap-1 py-4">
