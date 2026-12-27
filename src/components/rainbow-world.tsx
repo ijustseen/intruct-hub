@@ -14,7 +14,7 @@ interface RainbowWorldProps {
 
 const STATION_SPACING = 20;
 
-const ATMOSPHERE_VERTEX_SHADER = `
+const SUNRISE_VERTEX_SHADER = `
   varying vec3 vDir;
   void main() {
     vec4 worldPos = modelMatrix * vec4(position, 1.0);
@@ -23,20 +23,19 @@ const ATMOSPHERE_VERTEX_SHADER = `
   }
 `;
 
-const ATMOSPHERE_FRAGMENT_SHADER = `
+const SUNRISE_FRAGMENT_SHADER = `
   uniform float uTime;
   uniform float uProgress;
   varying vec3 vDir;
 
   vec3 spectralColor(float t) {
-    // Realistic optical rainbow spectrum: 0 = violet, 1 = red
-    vec3 c0 = vec3(0.45, 0.20, 0.88); // violet
-    vec3 c1 = vec3(0.16, 0.48, 0.96); // blue
-    vec3 c2 = vec3(0.14, 0.82, 0.78); // cyan
-    vec3 c3 = vec3(0.28, 0.86, 0.36); // green
-    vec3 c4 = vec3(0.99, 0.88, 0.22); // yellow
-    vec3 c5 = vec3(0.99, 0.54, 0.16); // orange
-    vec3 c6 = vec3(0.94, 0.22, 0.28); // red
+    vec3 c0 = vec3(0.50, 0.24, 0.90); // violet
+    vec3 c1 = vec3(0.20, 0.52, 0.96); // blue
+    vec3 c2 = vec3(0.16, 0.84, 0.78); // cyan
+    vec3 c3 = vec3(0.32, 0.86, 0.40); // green
+    vec3 c4 = vec3(0.99, 0.88, 0.24); // yellow
+    vec3 c5 = vec3(0.99, 0.54, 0.20); // orange
+    vec3 c6 = vec3(0.96, 0.26, 0.34); // red
 
     float s = clamp(t, 0.0, 1.0) * 6.0;
     if (s < 1.0) return mix(c0, c1, s);
@@ -49,48 +48,58 @@ const ATMOSPHERE_FRAGMENT_SHADER = `
 
   void main() {
     vec3 d = normalize(vDir);
-    float elev = clamp(d.y, -0.2, 1.0);
+    float elev = clamp(d.y, -0.25, 1.0);
 
-    // Realistic golden-hour / bright daylight Rayleigh sky gradient
-    vec3 zenith = vec3(0.19, 0.50, 0.88);
-    vec3 midSky = vec3(0.48, 0.76, 0.96);
-    vec3 horizon = vec3(0.99, 0.90, 0.82);
-    vec3 belowHorizon = vec3(0.76, 0.86, 0.94);
+    // Rich golden-rose sunrise sky gradient
+    vec3 zenith = vec3(0.18, 0.24, 0.54);
+    vec3 upperRose = vec3(0.68, 0.42, 0.66);
+    vec3 midPeach = vec3(0.98, 0.60, 0.44);
+    vec3 horizonGold = vec3(1.00, 0.84, 0.56);
+    vec3 belowHorizon = vec3(0.86, 0.68, 0.62);
 
-    vec3 sky = mix(horizon, midSky, smoothstep(0.0, 0.28, max(elev, 0.0)));
-    sky = mix(sky, zenith, smoothstep(0.22, 0.85, max(elev, 0.0)));
+    vec3 sky = mix(horizonGold, midPeach, smoothstep(0.0, 0.14, max(elev, 0.0)));
+    sky = mix(sky, upperRose, smoothstep(0.12, 0.36, max(elev, 0.0)));
+    sky = mix(sky, zenith, smoothstep(0.32, 0.82, max(elev, 0.0)));
     if (elev < 0.0) {
-      sky = mix(horizon, belowHorizon, smoothstep(0.0, -0.18, elev));
+      sky = mix(horizonGold, belowHorizon, smoothstep(0.0, -0.18, elev));
     }
 
-    // Warm golden sun disc + atmospheric Mie scattering halo
-    vec3 sunDir = normalize(vec3(0.42, 0.36, -0.83));
+    // Low rising sun ahead over the distant garden valley
+    vec3 sunDir = normalize(vec3(0.08, 0.145, -0.986));
     float sunDot = max(dot(d, sunDir), 0.0);
-    float sunHalo = pow(sunDot, 7.0) * 0.38 + pow(sunDot, 48.0) * 0.45;
-    float sunDisc = smoothstep(0.9975, 0.9993, sunDot) * 1.4;
-    sky += vec3(1.0, 0.92, 0.76) * sunHalo + vec3(1.0, 0.98, 0.90) * sunDisc;
 
-    // Realistic optical primary + secondary double rainbow spanning ahead (-Z)
-    vec3 bowCenter = normalize(vec3(sin(uProgress * 0.15) * 0.12, -0.14, -1.0));
+    // Soft atmospheric sunrise glow + crepuscular rays
+    float sunAngle = atan(d.y - sunDir.y, d.x - sunDir.x);
+    float rays = 0.5 + 0.5 * sin(sunAngle * 14.0 + uTime * 0.12);
+    float rayMask = pow(sunDot, 5.0) * smoothstep(-0.02, 0.16, d.y);
+
+    float wideGlow = pow(sunDot, 3.5) * 0.42;
+    float tightHalo = pow(sunDot, 28.0) * 0.65;
+    float sunDisc = smoothstep(0.9968, 0.9991, sunDot) * 1.6;
+
+    sky += vec3(1.0, 0.72, 0.42) * wideGlow;
+    sky += vec3(1.0, 0.86, 0.58) * (tightHalo + rayMask * rays * 0.14);
+    sky += vec3(1.0, 0.97, 0.86) * sunDisc;
+
+    // Luminous optical double rainbow arching across the sunrise sky
+    vec3 bowCenter = normalize(vec3(sin(uProgress * 0.14) * 0.10, -0.14, -1.0));
     float ang = acos(clamp(dot(d, bowCenter), -1.0, 1.0));
 
-    // Primary bow around ~0.58 rad (33 deg visual framing)
-    float pDist = (ang - 0.52) / 0.11;
+    float pDist = (ang - 0.50) / 0.115;
     if (pDist > 0.0 && pDist < 1.0 && d.y > -0.02) {
       float archFade = smoothstep(-0.02, 0.12, d.y);
       float bandProfile = sin(pDist * 3.14159265);
       float shimmer = 0.92 + 0.08 * sin(uTime * 0.7 + d.x * 6.0);
       vec3 bowCol = spectralColor(pDist);
-      sky = mix(sky, sky + bowCol * 0.65, bandProfile * archFade * 0.58 * shimmer);
+      sky = mix(sky, sky + bowCol * 0.62, bandProfile * archFade * 0.56 * shimmer);
     }
 
-    // Fainter inverted secondary rainbow outside the primary bow
-    float sDist = (ang - 0.74) / 0.13;
+    float sDist = (ang - 0.72) / 0.13;
     if (sDist > 0.0 && sDist < 1.0 && d.y > 0.02) {
       float archFade = smoothstep(0.02, 0.18, d.y);
       float bandProfile = sin(sDist * 3.14159265);
       vec3 bowCol = spectralColor(1.0 - sDist);
-      sky = mix(sky, sky + bowCol * 0.45, bandProfile * archFade * 0.24);
+      sky = mix(sky, sky + bowCol * 0.42, bandProfile * archFade * 0.24);
     }
 
     gl_FragColor = vec4(sky, 1.0);
@@ -105,8 +114,8 @@ const WATER_VERTEX_SHADER = `
   void main() {
     vUv = uv;
     vec4 worldPos = modelMatrix * vec4(position, 1.0);
-    float w1 = sin(worldPos.x * 0.45 + uTime * 1.1) * 0.08;
-    float w2 = cos(worldPos.z * 0.35 - uTime * 1.4) * 0.07;
+    float w1 = sin(worldPos.x * 0.45 + uTime * 1.05) * 0.07;
+    float w2 = cos(worldPos.z * 0.35 - uTime * 1.35) * 0.06;
     worldPos.y += w1 + w2;
     vWorldPos = worldPos.xyz;
     gl_Position = projectionMatrix * viewMatrix * worldPos;
@@ -120,40 +129,44 @@ const WATER_FRAGMENT_SHADER = `
   varying vec2 vUv;
 
   void main() {
-    // Procedural micro-wave normal perturbation
-    float nx = cos(vWorldPos.x * 0.9 + uTime * 1.3) * 0.055 +
-               sin(vWorldPos.z * 1.4 - uTime * 1.8) * 0.04;
-    float nz = sin(vWorldPos.z * 0.85 - uTime * 1.5) * 0.055 +
-               cos(vWorldPos.x * 1.3 + uTime * 1.1) * 0.04;
+    float nx = cos(vWorldPos.x * 0.95 + uTime * 1.25) * 0.055 +
+               sin(vWorldPos.z * 1.45 - uTime * 1.7) * 0.04;
+    float nz = sin(vWorldPos.z * 0.9 - uTime * 1.45) * 0.055 +
+               cos(vWorldPos.x * 1.35 + uTime * 1.1) * 0.04;
     vec3 N = normalize(vec3(nx, 1.0, nz));
     vec3 V = normalize(uCamPos - vWorldPos);
-    vec3 sunDir = normalize(vec3(0.42, 0.36, -0.83));
+    vec3 sunDir = normalize(vec3(0.08, 0.145, -0.986));
 
-    // Fresnel reflection between turquoise water depth and bright sky
-    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
-    vec3 deepWater = vec3(0.08, 0.42, 0.58);
-    vec3 shallowWater = vec3(0.16, 0.64, 0.72);
-    vec3 skyReflect = vec3(0.76, 0.90, 0.99);
+    // Fresnel blend between tranquil teal water and warm peach-rose sunrise sky
+    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.8);
+    vec3 deepWater = vec3(0.11, 0.32, 0.48);
+    vec3 shallowWater = vec3(0.22, 0.52, 0.58);
+    vec3 sunriseReflect = vec3(0.99, 0.74, 0.58);
 
     // Subtle rainbow reflection shimmer on the water
     float rbPhase = fract(vWorldPos.x * 0.04 + vWorldPos.z * 0.015 + uTime * 0.03);
     vec3 rbTint = 0.5 + 0.5 * cos(6.28318 * (rbPhase + vec3(0.0, 0.33, 0.67)));
 
     vec3 waterCol = mix(deepWater, shallowWater, smoothstep(18.0, 2.0, abs(vWorldPos.x)));
-    waterCol = mix(waterCol, mix(skyReflect, rbTint, 0.22), clamp(fresnel * 0.85 + 0.12, 0.0, 0.92));
+    waterCol = mix(
+      waterCol,
+      mix(sunriseReflect, rbTint, 0.18),
+      clamp(fresnel * 0.85 + 0.16, 0.0, 0.94)
+    );
 
-    // Sun specular sparkle
+    // Shimmering golden sunrise reflection path on the river
     vec3 H = normalize(sunDir + V);
-    float spec = pow(max(dot(N, H), 0.0), 140.0);
-    waterCol += vec3(1.0, 0.96, 0.84) * spec * 1.35;
+    float specBroad = pow(max(dot(N, H), 0.0), 24.0) * 0.45;
+    float specTight = pow(max(dot(N, H), 0.0), 160.0) * 1.65;
+    waterCol += vec3(1.0, 0.84, 0.52) * specBroad + vec3(1.0, 0.96, 0.82) * specTight;
 
-    // Distance atmospheric fog blend
+    // Warm sunrise aerial mist blend
     float dist = length(uCamPos - vWorldPos);
-    float fogFactor = 1.0 - exp(-pow(dist * 0.0082, 2.0));
-    vec3 fogColor = vec3(0.86, 0.93, 1.0);
+    float fogFactor = 1.0 - exp(-pow(dist * 0.0072, 2.0));
+    vec3 fogColor = vec3(0.96, 0.79, 0.71);
     waterCol = mix(waterCol, fogColor, clamp(fogFactor, 0.0, 1.0));
 
-    gl_FragColor = vec4(waterCol, 0.94);
+    gl_FragColor = vec4(waterCol, 0.95);
   }
 `;
 
@@ -218,13 +231,13 @@ export function RainbowWorld({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(initW, initH);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xdceeff, 0.0082);
+    scene.fog = new THREE.FogExp2(0xf6c9b4, 0.0072);
 
     // PBR image-based lighting (IBL) via RoomEnvironment
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -234,36 +247,41 @@ export function RainbowWorld({
     roomEnv.dispose();
     pmremGenerator.dispose();
 
-    const camera = new THREE.PerspectiveCamera(56, initW / initH, 0.2, 420);
+    const camera = new THREE.PerspectiveCamera(56, initW / initH, 0.2, 440);
     camera.position.set(0, 4.4, 12);
 
-    // Realistic Daylight Lighting
-    const hemiLight = new THREE.HemisphereLight(0xcbe8ff, 0x3b6e44, 0.95);
+    // Warm Golden-Hour Sunrise Lighting
+    const hemiLight = new THREE.HemisphereLight(0xffd6c4, 0x2d5a36, 1.05);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff1d6, 2.2);
-    sunLight.position.set(28, 36, -24);
+    const sunLight = new THREE.DirectionalLight(0xffcb8c, 2.55);
+    sunLight.position.set(14, 18, -56);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(1024, 1024);
     sunLight.shadow.camera.near = 2;
-    sunLight.shadow.camera.far = 180;
-    sunLight.shadow.camera.left = -45;
-    sunLight.shadow.camera.right = 45;
-    sunLight.shadow.camera.top = 45;
-    sunLight.shadow.camera.bottom = -45;
+    sunLight.shadow.camera.far = 190;
+    sunLight.shadow.camera.left = -48;
+    sunLight.shadow.camera.right = 48;
+    sunLight.shadow.camera.top = 48;
+    sunLight.shadow.camera.bottom = -48;
     sunLight.shadow.bias = -0.0005;
     scene.add(sunLight);
     scene.add(sunLight.target);
 
-    // 1. Physically-Inspired Atmospheric Sky + Sun + Double Rainbow
-    const skyGeo = new THREE.SphereGeometry(320, 40, 28);
+    // Soft rose-lavender sunrise sky fill light
+    const rimLight = new THREE.DirectionalLight(0xffa6c9, 0.65);
+    rimLight.position.set(-24, 22, 18);
+    scene.add(rimLight);
+
+    // 1. Sunrise Sky Dome + Low Sun + Optical Double Rainbow
+    const skyGeo = new THREE.SphereGeometry(340, 44, 30);
     const skyUniforms = {
       uTime: { value: 0 },
       uProgress: { value: 0 },
     };
     const skyMat = new THREE.ShaderMaterial({
-      vertexShader: ATMOSPHERE_VERTEX_SHADER,
-      fragmentShader: ATMOSPHERE_FRAGMENT_SHADER,
+      vertexShader: SUNRISE_VERTEX_SHADER,
+      fragmentShader: SUNRISE_FRAGMENT_SHADER,
       uniforms: skyUniforms,
       side: THREE.BackSide,
       depthWrite: false,
@@ -271,9 +289,9 @@ export function RainbowWorld({
     const skyDome = new THREE.Mesh(skyGeo, skyMat);
     scene.add(skyDome);
 
-    // 2. Realistic Shimmering Sunlit River / Mirror Lake
+    // 2. Sunrise-Reflective Garden River / Mirror Lake
     const corridorLen = (stationCount + 5) * STATION_SPACING;
-    const waterGeo = new THREE.PlaneGeometry(54, corridorLen + 80, 44, 120);
+    const waterGeo = new THREE.PlaneGeometry(54, corridorLen + 110, 44, 120);
     waterGeo.rotateX(-Math.PI / 2);
     const waterUniforms = {
       uTime: { value: 0 },
@@ -289,50 +307,59 @@ export function RainbowWorld({
     waterMesh.position.set(0, -1.6, -corridorLen * 0.42);
     scene.add(waterMesh);
 
-    // 3. Sculpted Rolling Emerald & Wildflower Valley Hills flanking the river
-    const valleyGeo = new THREE.PlaneGeometry(180, corridorLen + 100, 72, 120);
+    // 3. Terraced Botanical Garden Hills flanking the river + distant sunrise horizon hills
+    const valleyGeo = new THREE.PlaneGeometry(210, corridorLen + 130, 80, 130);
     valleyGeo.rotateX(-Math.PI / 2);
     const vPos = valleyGeo.attributes.position as THREE.BufferAttribute;
     const vColors = new Float32Array(vPos.count * 3);
     const tmpColor = new THREE.Color();
 
+    const getValleyHeight = (x: number, z: number): number => {
+      const absX = Math.abs(x);
+      if (absX <= 8.5) return -3.4;
+      const bank = Math.min((absX - 8.5) / 10.5, 1.0);
+      const smoothBank = bank * bank * (3.0 - 2.0 * bank);
+      // Gentle garden promenade terrace near the river (|x| 11..19), then rolling garden hills
+      const terrace = absX < 20 ? 0.55 : 1.0;
+      const rolling =
+        (Math.sin(x * 0.07) * Math.cos(z * 0.05) * 3.4 +
+          Math.sin(x * 0.16 + z * 0.11) * 1.1) *
+        terrace;
+      const bgHills = Math.pow(Math.max(absX - 24, 0) / 36, 1.6) * 19.0;
+      return -2.2 + smoothBank * (3.4 + rolling) + bgHills;
+    };
+
     for (let i = 0; i < vPos.count; i++) {
       const x = vPos.getX(i);
       const z = vPos.getZ(i);
-      const absX = Math.abs(x);
-
-      // Carve a calm river channel down the center (|x| < 11)
-      let y = -3.4;
-      if (absX > 9.5) {
-        const bank = Math.min((absX - 9.5) / 14.0, 1.0);
-        const smoothBank = bank * bank * (3.0 - 2.0 * bank);
-        const rolling =
-          Math.sin(x * 0.065) * Math.cos(z * 0.045) * 4.2 +
-          Math.sin(x * 0.14 + z * 0.09) * 1.45;
-        const mountainRise = Math.pow(Math.max(absX - 24, 0) / 38, 1.65) * 18.0;
-        y = -2.4 + smoothBank * (4.4 + rolling) + mountainRise;
-      }
+      const y = getValleyHeight(x, z);
       vPos.setY(i, y);
 
-      // Realistic elevation coloring: sandy riverbank -> lush meadow -> sunlit ridge -> alpine stone
-      if (y < -1.1) {
-        tmpColor.setRGB(0.62, 0.56, 0.44);
-      } else if (y < 4.5) {
-        const t = (y + 1.1) / 5.6;
-        tmpColor.setRGB(
-          0.16 + t * 0.12,
-          0.42 + t * 0.14,
-          0.17 + t * 0.05,
-        );
+      // Garden palette: warm stone/sand bank -> manicured lawn -> wildflower meadow -> misty sunrise ridge
+      const flowerPatch = Math.sin(x * 0.32) * Math.cos(z * 0.28);
+      if (y < -1.0) {
+        tmpColor.setRGB(0.68, 0.58, 0.46);
+      } else if (y < 4.2) {
+        if (flowerPatch > 0.62) {
+          // Warm wildflower garden meadow tint
+          tmpColor.setRGB(0.46, 0.56, 0.24);
+        } else {
+          const t = (y + 1.0) / 5.2;
+          tmpColor.setRGB(
+            0.16 + t * 0.12,
+            0.44 + t * 0.15,
+            0.18 + t * 0.05,
+          );
+        }
       } else if (y < 12.0) {
-        const t = (y - 4.5) / 7.5;
+        const t = (y - 4.2) / 7.8;
         tmpColor.setRGB(
-          0.26 + t * 0.14,
-          0.52 - t * 0.08,
-          0.21 + t * 0.12,
+          0.24 + t * 0.16,
+          0.48 - t * 0.08,
+          0.22 + t * 0.12,
         );
       } else {
-        tmpColor.setRGB(0.56, 0.56, 0.59);
+        tmpColor.setRGB(0.58, 0.50, 0.54);
       }
 
       vColors[i * 3] = tmpColor.r;
@@ -352,20 +379,25 @@ export function RainbowWorld({
     valleyMesh.receiveShadow = true;
     scene.add(valleyMesh);
 
-    // 4. Warm Sunlit Pollen / Bokeh Motes
-    const moteCount = 320;
+    // 4. Drifting Sunrise Blossom Petals & Golden Pollen Motes
+    const moteCount = 420;
     const motePos = new Float32Array(moteCount * 3);
     const moteCol = new Float32Array(moteCount * 3);
     for (let i = 0; i < moteCount; i++) {
-      motePos[i * 3] = ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 42;
+      motePos[i * 3] = ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 48;
       motePos[i * 3 + 1] =
-        0.5 + Math.abs((Math.sin(i * 78.233) * 19341.123) % 1) * 18;
+        0.4 + Math.abs((Math.sin(i * 78.233) * 19341.123) % 1) * 18;
       motePos[i * 3 + 2] =
-        14 -
+        16 -
         Math.abs((Math.sin(i * 39.425) * 28411.71) % 1) *
-          (stationCount * STATION_SPACING + 30);
+          (stationCount * STATION_SPACING + 36);
 
-      tmpColor.setHSL((0.12 + (i % 7) * 0.13) % 1, 0.72, 0.85);
+      // Mix of warm sunrise gold and soft cherry-blossom pink
+      if (i % 3 === 0) {
+        tmpColor.setRGB(1.0, 0.78, 0.86);
+      } else {
+        tmpColor.setRGB(1.0, 0.90, 0.65);
+      }
       moteCol[i * 3] = tmpColor.r;
       moteCol[i * 3 + 1] = tmpColor.g;
       moteCol[i * 3 + 2] = tmpColor.b;
@@ -374,26 +406,28 @@ export function RainbowWorld({
     moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
     moteGeo.setAttribute("color", new THREE.BufferAttribute(moteCol, 3));
     const moteMat = new THREE.PointsMaterial({
-      size: 0.19,
+      size: 0.21,
       vertexColors: true,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.82,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const motes = new THREE.Points(moteGeo, moteMat);
     scene.add(motes);
 
-    // 5. Load Blender-Generated Realistic PBR 3D Models (.glb)
+    // 5. Load All 11 Blender-Generated Realistic PBR 3D Models (.glb)
     interface AnimatedProp {
       obj: THREE.Object3D;
       baseY: number;
       baseX: number;
+      baseZ: number;
       ampY: number;
       speed: number;
       phase: number;
       driftX?: number;
       rotY?: number;
+      orbitRadius?: number;
     }
 
     const blenderGroup = new THREE.Group();
@@ -414,12 +448,29 @@ export function RainbowWorld({
       loadGlb("/models/pine_tree.glb"),
       loadGlb("/models/hot_air_balloon.glb"),
       loadGlb("/models/fluffy_cloud.glb"),
+      loadGlb("/models/flower_bed.glb"),
+      loadGlb("/models/garden_gazebo.glb"),
+      loadGlb("/models/stone_lantern.glb"),
+      loadGlb("/models/garden_bridge.glb"),
+      loadGlb("/models/flock_bird.glb"),
     ])
-      .then(([archSrc, islandSrc, blossomSrc, pineSrc, balloonSrc, cloudSrc]) => {
+      .then((loaded) => {
+        const [
+          archSrc,
+          islandSrc,
+          blossomSrc,
+          pineSrc,
+          balloonSrc,
+          cloudSrc,
+          flowerSrc,
+          gazeboSrc,
+          lanternSrc,
+          bridgeSrc,
+          birdSrc,
+        ] = loaded;
+
         if (disposed) {
-          [archSrc, islandSrc, blossomSrc, pineSrc, balloonSrc, cloudSrc].forEach(
-            disposeObjectTree,
-          );
+          loaded.forEach(disposeObjectTree);
           return;
         }
 
@@ -436,32 +487,107 @@ export function RainbowWorld({
               const mat = child.material.clone();
               mat.color.setHSL(hue, 0.85, 0.72);
               mat.emissive.setHSL(hue, 0.9, 0.55);
-              mat.emissiveIntensity = 1.4;
+              mat.emissiveIntensity = 1.45;
               child.material = mat;
             }
           });
           enableShadows(arch);
           const z = -s * STATION_SPACING - 8;
-          const x = Math.sin(s * 0.65) * 1.4;
+          const x = Math.sin(s * 0.65) * 1.3;
           arch.position.set(x, -1.5, z);
           arch.scale.setScalar(1.18);
           blenderGroup.add(arch);
         }
 
-        // B. Floating Sky Islands crowned with Blender Blossom & Pine Trees
+        // B. Graceful Arched Garden Bridges spanning the river between stations
+        for (let b = 0; b < 4; b++) {
+          const bridge = bridgeSrc.clone(true);
+          enableShadows(bridge);
+          const z = -18 - b * (STATION_SPACING * 2);
+          bridge.position.set(0, -1.1, z);
+          bridge.scale.set(1.18, 1.0, 1.05);
+          blenderGroup.add(bridge);
+        }
+
+        // C. Lush Riverside & Hillside Botanical Gardens (Flower Beds + Glowing Stone Lanterns)
+        const totalSpan = stationCount * STATION_SPACING + 26;
+        for (let i = 0; i < 48; i++) {
+          const side = i % 2 === 0 ? -1 : 1;
+          const z = 8 - (i / 48) * totalSpan;
+          const row = i % 3;
+          const x = side * (10.8 + row * 4.2 + ((i * 5) % 4) * 0.7);
+          const worldZOffset = z + corridorLen * 0.42;
+          const groundY = getValleyHeight(x, worldZOffset);
+
+          const bed = flowerSrc.clone(true);
+          enableShadows(bed);
+          bed.position.set(x, Math.max(groundY - 0.12, -0.7), z);
+          bed.rotation.y = i * 0.9;
+          bed.scale.setScalar(0.85 + (i % 4) * 0.18);
+          blenderGroup.add(bed);
+        }
+
+        for (let i = 0; i < 32; i++) {
+          const side = i % 2 === 0 ? -1 : 1;
+          const z = 6 - (i / 32) * totalSpan;
+          const x = side * 9.8;
+          const worldZOffset = z + corridorLen * 0.42;
+          const groundY = getValleyHeight(x, worldZOffset);
+
+          const lantern = lanternSrc.clone(true);
+          enableShadows(lantern);
+          lantern.position.set(x, Math.max(groundY - 0.05, -0.9), z);
+          lantern.scale.setScalar(0.95);
+          blenderGroup.add(lantern);
+        }
+
+        // D. Romantic Garden Gazebos nestled along overlooks & background garden hills
+        for (let i = 0; i < 12; i++) {
+          const side = i % 2 === 0 ? -1 : 1;
+          const z = -2 - (i / 12) * totalSpan;
+          const x = side * (15.5 + (i % 3) * 6.5);
+          const worldZOffset = z + corridorLen * 0.42;
+          const groundY = getValleyHeight(x, worldZOffset);
+
+          const gazebo = gazeboSrc.clone(true);
+          enableShadows(gazebo);
+          gazebo.position.set(x, Math.max(groundY - 0.2, 0.2), z);
+          gazebo.rotation.y = i * 0.6;
+          gazebo.scale.setScalar(0.95 + (i % 3) * 0.14);
+          blenderGroup.add(gazebo);
+        }
+
+        // E. Dense Background Cherry-Blossom & Alpine Pine Garden Groves
+        for (let i = 0; i < 68; i++) {
+          const side = i % 2 === 0 ? -1 : 1;
+          const z = 12 - (i / 68) * (totalSpan + 22);
+          const x = side * (12.2 + ((i * 11) % 28));
+          const worldZOffset = z + corridorLen * 0.42;
+          const groundY = getValleyHeight(x, worldZOffset);
+
+          const tree =
+            i % 2 === 0 ? blossomSrc.clone(true) : pineSrc.clone(true);
+          enableShadows(tree);
+          const scale = 0.85 + ((i * 7) % 6) * 0.2;
+          tree.scale.setScalar(scale);
+          tree.position.set(x, Math.max(groundY - 0.25, 0.0), z);
+          tree.rotation.y = i * 1.7;
+          blenderGroup.add(tree);
+        }
+
+        // F. Floating Sky Islands crowned with Blossom Trees, Pines & Flower Beds
         for (let i = 0; i < 16; i++) {
           const side = i % 2 === 0 ? -1 : 1;
-          const z = 2 - (i / 16) * (stationCount * STATION_SPACING + 10);
-          const x = side * (12.5 + ((i * 7) % 12));
-          const y = 3.2 + ((i * 5) % 8) * 0.9;
-          const islandScale = 0.85 + ((i * 3) % 5) * 0.16;
+          const z = 2 - (i / 16) * (stationCount * STATION_SPACING + 12);
+          const x = side * (13.0 + ((i * 7) % 13));
+          const y = 5.2 + ((i * 5) % 8) * 0.95;
+          const islandScale = 0.88 + ((i * 3) % 5) * 0.16;
 
           const islandCluster = new THREE.Group();
           const island = islandSrc.clone(true);
           enableShadows(island);
           islandCluster.add(island);
 
-          // Plant a cherry blossom tree and/or alpine pine atop the island
           const mainTree =
             i % 3 === 0 ? pineSrc.clone(true) : blossomSrc.clone(true);
           enableShadows(mainTree);
@@ -478,6 +604,11 @@ export function RainbowWorld({
           sideTree.scale.setScalar(0.62);
           islandCluster.add(sideTree);
 
+          const miniBed = flowerSrc.clone(true);
+          miniBed.position.set(0.55, 0.56, 0.78);
+          miniBed.scale.setScalar(0.45);
+          islandCluster.add(miniBed);
+
           islandCluster.position.set(x, y, z);
           islandCluster.scale.setScalar(islandScale);
           blenderGroup.add(islandCluster);
@@ -486,36 +617,22 @@ export function RainbowWorld({
             obj: islandCluster,
             baseX: x,
             baseY: y,
-            ampY: 0.42 + (i % 3) * 0.14,
-            speed: 0.45 + (i % 4) * 0.12,
+            baseZ: z,
+            ampY: 0.4 + (i % 3) * 0.14,
+            speed: 0.42 + (i % 4) * 0.12,
             phase: i * 1.1,
             rotY: 0.0008 * side,
           });
         }
 
-        // C. Trees planted along the sunlit green valley hills
-        for (let i = 0; i < 36; i++) {
-          const side = i % 2 === 0 ? -1 : 1;
-          const z = 8 - (i / 36) * (stationCount * STATION_SPACING + 20);
-          const x = side * (13.5 + ((i * 11) % 16));
-          const tree =
-            i % 3 === 1 ? blossomSrc.clone(true) : pineSrc.clone(true);
-          enableShadows(tree);
-          const scale = 0.95 + ((i * 7) % 6) * 0.18;
-          tree.scale.setScalar(scale);
-          tree.position.set(x, 1.4 + ((i * 3) % 4) * 0.6, z);
-          tree.rotation.y = i * 1.7;
-          blenderGroup.add(tree);
-        }
-
-        // D. Rainbow Hot-Air Balloons drifting across the sky
-        for (let i = 0; i < 10; i++) {
+        // G. Rainbow Hot-Air Balloons rising through the golden sunrise sky
+        for (let i = 0; i < 12; i++) {
           const side = i % 2 === 0 ? 1 : -1;
           const balloon = balloonSrc.clone(true);
           enableShadows(balloon);
-          const x = side * (11 + ((i * 9) % 18));
-          const y = 9.5 + ((i * 4) % 7) * 1.3;
-          const z = -6 - i * (STATION_SPACING * 0.95);
+          const x = side * (11.5 + ((i * 9) % 20));
+          const y = 10.5 + ((i * 4) % 7) * 1.3;
+          const z = -4 - i * (STATION_SPACING * 0.82);
           const scale = 0.95 + (i % 3) * 0.28;
           balloon.scale.setScalar(scale);
           balloon.position.set(x, y, z);
@@ -525,23 +642,36 @@ export function RainbowWorld({
             obj: balloon,
             baseX: x,
             baseY: y,
+            baseZ: z,
             ampY: 0.95,
-            speed: 0.35 + (i % 3) * 0.1,
+            speed: 0.34 + (i % 3) * 0.1,
             phase: i * 1.5,
             rotY: 0.0022 * side,
           });
         }
 
-        // E. Sculpted Cumulus Clouds drifting overhead
-        for (let i = 0; i < 18; i++) {
+        // H. Rose-Gold Sunrise Cumulus Clouds drifting overhead
+        for (let i = 0; i < 22; i++) {
           const cloud = cloudSrc.clone(true);
+          cloud.traverse((child) => {
+            if (
+              child instanceof THREE.Mesh &&
+              child.material instanceof THREE.MeshStandardMaterial
+            ) {
+              const mat = child.material.clone();
+              mat.color.setRGB(1.0, 0.88, 0.84);
+              mat.emissive.setRGB(1.0, 0.68, 0.56);
+              mat.emissiveIntensity = 0.24;
+              child.material = mat;
+            }
+          });
           const side = i % 2 === 0 ? -1 : 1;
-          const x = side * (8 + ((i * 13) % 34));
-          const y = 18 + ((i * 5) % 9) * 1.6;
-          const z = 4 - (i / 18) * (stationCount * STATION_SPACING + 40);
+          const x = side * (6 + ((i * 13) % 38));
+          const y = 18.5 + ((i * 5) % 9) * 1.6;
+          const z = 4 - (i / 22) * (stationCount * STATION_SPACING + 48);
           cloud.scale.set(
-            1.8 + (i % 4) * 0.6,
-            1.2 + (i % 3) * 0.35,
+            1.9 + (i % 4) * 0.65,
+            1.15 + (i % 3) * 0.35,
             1.6 + (i % 3) * 0.5,
           );
           cloud.position.set(x, y, z);
@@ -552,15 +682,38 @@ export function RainbowWorld({
             obj: cloud,
             baseX: x,
             baseY: y,
-            ampY: 0.25,
-            speed: 0.2,
+            baseZ: z,
+            ampY: 0.24,
+            speed: 0.18,
             phase: i * 0.9,
-            driftX: 1.4,
+            driftX: 1.6,
+          });
+        }
+
+        // I. Soaring Flocks of Sunrise Birds circling gently over the gardens
+        for (let i = 0; i < 18; i++) {
+          const bird = birdSrc.clone(true);
+          const x = ((i % 2 === 0 ? -1 : 1) * (4 + (i % 5) * 3.5));
+          const y = 8.5 + (i % 6) * 1.4;
+          const z = -10 - (i / 18) * (stationCount * STATION_SPACING);
+          bird.scale.setScalar(0.52 + (i % 3) * 0.14);
+          bird.position.set(x, y, z);
+          blenderGroup.add(bird);
+
+          animatedProps.push({
+            obj: bird,
+            baseX: x,
+            baseY: y,
+            baseZ: z,
+            ampY: 0.55,
+            speed: 0.55 + (i % 4) * 0.12,
+            phase: i * 1.3,
+            orbitRadius: 4.5 + (i % 4) * 1.8,
           });
         }
       })
       .catch(() => {
-        // Scene remains vibrant with realistic sky, rainbow, water, and valley
+        // Scene remains rich with sunrise sky, double rainbow, water, and valley
       });
 
     // Smooth pointer parallax
@@ -606,9 +759,9 @@ export function RainbowWorld({
         targetZ - 26,
       );
 
-      // Keep sky & shadow frustum centered around camera
+      // Keep sky & sunrise shadow frustum centered around camera
       skyDome.position.copy(camera.position);
-      sunLight.position.set(camX + 28, 36, targetZ - 24);
+      sunLight.position.set(camX + 14, 18, targetZ - 56);
       sunLight.target.position.set(camX, 0, targetZ - 14);
       sunLight.target.updateMatrixWorld();
 
@@ -623,16 +776,25 @@ export function RainbowWorld({
         for (const prop of animatedProps) {
           prop.obj.position.y =
             prop.baseY + Math.sin(elapsed * prop.speed + prop.phase) * prop.ampY;
-          if (prop.driftX) {
+          if (prop.orbitRadius) {
+            const angle = elapsed * prop.speed * 0.45 + prop.phase;
             prop.obj.position.x =
-              prop.baseX +
-              Math.sin(elapsed * 0.08 + prop.phase) * prop.driftX;
-          }
-          if (prop.rotY) {
-            prop.obj.rotation.y += prop.rotY;
+              prop.baseX + Math.cos(angle) * prop.orbitRadius;
+            prop.obj.position.z =
+              prop.baseZ + Math.sin(angle) * prop.orbitRadius;
+            prop.obj.rotation.y = -angle;
+          } else {
+            if (prop.driftX) {
+              prop.obj.position.x =
+                prop.baseX +
+                Math.sin(elapsed * 0.08 + prop.phase) * prop.driftX;
+            }
+            if (prop.rotY) {
+              prop.obj.rotation.y += prop.rotY;
+            }
           }
         }
-        motes.position.y = Math.sin(elapsed * 0.4) * 0.3;
+        motes.position.y = Math.sin(elapsed * 0.45) * 0.35;
       }
 
       renderer.render(scene, camera);

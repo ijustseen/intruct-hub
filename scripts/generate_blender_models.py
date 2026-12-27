@@ -540,6 +540,330 @@ def build_fluffy_cloud():
     export_glb("fluffy_cloud.glb")
 
 
+# ---------------------------------------------------------------------------
+# 7. Lush Garden Flower Bed (stone border + foliage mounds + colorful blooms)
+# ---------------------------------------------------------------------------
+def build_flower_bed():
+    clear_scene()
+    stone_mat = make_pbr_material("GardenStone", (0.76, 0.72, 0.66), roughness=0.82)
+    soil_mat = make_pbr_material("GardenSoil", (0.20, 0.14, 0.10), roughness=0.95)
+    leaf_mats = [
+        make_pbr_material("GardenLeafDark", (0.12, 0.36, 0.15), roughness=0.72),
+        make_pbr_material("GardenLeafBright", (0.22, 0.50, 0.20), roughness=0.68),
+    ]
+    bloom_mats = [
+        make_pbr_material("BloomRose", (0.96, 0.32, 0.48), roughness=0.55),
+        make_pbr_material("BloomGold", (0.99, 0.76, 0.18), roughness=0.52),
+        make_pbr_material("BloomLavender", (0.68, 0.44, 0.96), roughness=0.55),
+        make_pbr_material("BloomPeach", (0.99, 0.56, 0.36), roughness=0.55),
+        make_pbr_material("BloomWhite", (0.99, 0.96, 0.92), roughness=0.50),
+    ]
+
+    # Low stone rim + soil mound
+    bpy.ops.mesh.primitive_cylinder_add(
+        vertices=18, radius=1.55, depth=0.32, location=(0, 0, 0.16)
+    )
+    rim = bpy.context.active_object
+    rim.scale = (1.35, 0.92, 1.0)
+    rim.data.materials.append(stone_mat)
+    set_smooth(rim)
+
+    bpy.ops.mesh.primitive_cylinder_add(
+        vertices=16, radius=1.38, depth=0.36, location=(0, 0, 0.19)
+    )
+    soil = bpy.context.active_object
+    soil.scale = (1.32, 0.88, 1.0)
+    soil.data.materials.append(soil_mat)
+    set_smooth(soil)
+
+    rng = random.Random(108)
+    # Lush foliage bushes
+    for i in range(12):
+        ang = (i / 12.0) * math.tau + rng.uniform(-0.2, 0.2)
+        dist = rng.uniform(0.2, 1.15)
+        fx = math.cos(ang) * dist * 1.25
+        fy = math.sin(ang) * dist * 0.82
+        rad = rng.uniform(0.32, 0.52)
+        bpy.ops.mesh.primitive_ico_sphere_add(
+            subdivisions=2, radius=rad, location=(fx, fy, 0.48)
+        )
+        bush = bpy.context.active_object
+        bush.scale = (1.1, 1.05, 0.65)
+        bush.data.materials.append(leaf_mats[i % len(leaf_mats)])
+        set_smooth(bush)
+
+    # Vibrant flower blossoms perched across the foliage
+    for i in range(28):
+        ang = rng.uniform(0, math.tau)
+        dist = rng.uniform(0.05, 1.22)
+        bx = math.cos(ang) * dist * 1.24
+        by = math.sin(ang) * dist * 0.80
+        bz = rng.uniform(0.66, 0.94)
+        rad = rng.uniform(0.11, 0.20)
+        bpy.ops.mesh.primitive_ico_sphere_add(
+            subdivisions=1, radius=rad, location=(bx, by, bz)
+        )
+        blossom = bpy.context.active_object
+        blossom.scale = (1.15, 1.15, 0.72)
+        blossom.data.materials.append(bloom_mats[i % len(bloom_mats)])
+        set_smooth(blossom)
+
+    export_glb("flower_bed.glb")
+
+
+# ---------------------------------------------------------------------------
+# 8. Romantic Garden Gazebo / Pavilion (columns + gold dome + sunrise lantern)
+# ---------------------------------------------------------------------------
+def build_garden_gazebo():
+    clear_scene()
+    marble_mat = make_pbr_material(
+        "GazeboMarble", (0.95, 0.92, 0.88), roughness=0.32, coat=0.25
+    )
+    gold_mat = make_pbr_material(
+        "GazeboGold", (0.93, 0.74, 0.34), roughness=0.25, metallic=0.9
+    )
+    roof_mat = make_pbr_material(
+        "GazeboCopperRoof", (0.30, 0.56, 0.48), roughness=0.42, metallic=0.55
+    )
+    lantern_mat = make_pbr_material(
+        "GazeboLanternGlow",
+        (1.0, 0.84, 0.52),
+        roughness=0.15,
+        emission=(1.0, 0.76, 0.38),
+        emission_strength=2.2,
+    )
+
+    # Stepped circular floor plinth
+    bpy.ops.mesh.primitive_cylinder_add(
+        vertices=16, radius=2.35, depth=0.34, location=(0, 0, 0.17)
+    )
+    step1 = bpy.context.active_object
+    step1.data.materials.append(marble_mat)
+    set_smooth(step1)
+
+    bpy.ops.mesh.primitive_cylinder_add(
+        vertices=16, radius=2.05, depth=0.28, location=(0, 0, 0.48)
+    )
+    step2 = bpy.context.active_object
+    step2.data.materials.append(marble_mat)
+    set_smooth(step2)
+
+    # 6 slender marble columns with gold rings
+    col_r = 1.72
+    col_h = 2.85
+    for i in range(6):
+        ang = (i / 6.0) * math.tau
+        cx = math.cos(ang) * col_r
+        cy = math.sin(ang) * col_r
+        bpy.ops.mesh.primitive_cylinder_add(
+            vertices=12, radius=0.13, depth=col_h, location=(cx, cy, 0.62 + col_h / 2)
+        )
+        col = bpy.context.active_object
+        col.data.materials.append(marble_mat)
+        set_smooth(col)
+
+        bpy.ops.mesh.primitive_cylinder_add(
+            vertices=12, radius=0.19, depth=0.12, location=(cx, cy, 0.62 + col_h)
+        )
+        cap = bpy.context.active_object
+        cap.data.materials.append(gold_mat)
+        set_smooth(cap)
+
+    # Entablature ring
+    bpy.ops.mesh.primitive_torus_add(
+        major_radius=col_r, minor_radius=0.18, location=(0, 0, 3.55)
+    )
+    ring = bpy.context.active_object
+    ring.data.materials.append(marble_mat)
+    set_smooth(ring)
+
+    # Domed patina-copper & gold roof
+    bpy.ops.mesh.primitive_uv_sphere_add(
+        segments=18, ring_count=10, radius=1.95, location=(0, 0, 3.58)
+    )
+    dome = bpy.context.active_object
+    bm = bmesh.new()
+    bm.from_mesh(dome.data)
+    for v in bm.verts:
+        if v.co.z < 0:
+            v.co.z = 0.0
+        else:
+            v.co.z *= 0.85
+    bm.to_mesh(dome.data)
+    bm.free()
+    dome.data.materials.append(roof_mat)
+    set_smooth(dome)
+
+    # Gold crown finial
+    bpy.ops.mesh.primitive_cone_add(
+        vertices=12, radius1=0.22, radius2=0.02, depth=0.85, location=(0, 0, 5.55)
+    )
+    finial = bpy.context.active_object
+    finial.data.materials.append(gold_mat)
+    set_smooth(finial)
+
+    # Warm hanging sunrise lantern inside
+    bpy.ops.mesh.primitive_ico_sphere_add(
+        subdivisions=1, radius=0.28, location=(0, 0, 2.95)
+    )
+    lantern = bpy.context.active_object
+    lantern.data.materials.append(lantern_mat)
+    set_smooth(lantern)
+
+    export_glb("garden_gazebo.glb")
+
+
+# ---------------------------------------------------------------------------
+# 9. Carved Stone Garden Lantern (promenade warm amber glow)
+# ---------------------------------------------------------------------------
+def build_stone_lantern():
+    clear_scene()
+    stone_mat = make_pbr_material("LanternStone", (0.68, 0.65, 0.61), roughness=0.84)
+    glow_mat = make_pbr_material(
+        "AmberLanternCore",
+        (1.0, 0.80, 0.44),
+        roughness=0.18,
+        emission=(1.0, 0.72, 0.30),
+        emission_strength=2.6,
+    )
+
+    # Base + pedestal shaft
+    bpy.ops.mesh.primitive_cylinder_add(
+        vertices=8, radius=0.42, depth=0.24, location=(0, 0, 0.12)
+    )
+    base = bpy.context.active_object
+    base.data.materials.append(stone_mat)
+
+    bpy.ops.mesh.primitive_cylinder_add(
+        vertices=8, radius=0.17, depth=1.15, location=(0, 0, 0.80)
+    )
+    post = bpy.context.active_object
+    post.data.materials.append(stone_mat)
+
+    # Glowing amber lantern chamber
+    bpy.ops.mesh.primitive_cylinder_add(
+        vertices=6, radius=0.24, depth=0.42, location=(0, 0, 1.56)
+    )
+    core = bpy.context.active_object
+    core.data.materials.append(glow_mat)
+
+    # Pagoda-style stone cap
+    bpy.ops.mesh.primitive_cone_add(
+        vertices=6, radius1=0.52, radius2=0.08, depth=0.38, location=(0, 0, 1.94)
+    )
+    cap = bpy.context.active_object
+    cap.data.materials.append(stone_mat)
+
+    export_glb("stone_lantern.glb")
+
+
+# ---------------------------------------------------------------------------
+# 10. Graceful Arched Stone & Timber Garden Bridge
+# ---------------------------------------------------------------------------
+def build_garden_bridge():
+    clear_scene()
+    stone_mat = make_pbr_material("BridgeMarble", (0.91, 0.88, 0.84), roughness=0.45)
+    wood_mat = make_pbr_material("BridgeTeak", (0.42, 0.27, 0.16), roughness=0.72)
+    gold_mat = make_pbr_material(
+        "BridgeGoldCap", (0.90, 0.72, 0.34), roughness=0.28, metallic=0.88
+    )
+
+    span = 16.0
+    width = 3.2
+    segs = 18
+    for i in range(segs):
+        t = (i + 0.5) / segs  # 0..1
+        x = (t - 0.5) * span
+        arch_y = math.sin(t * math.pi) * 2.1
+        slope = math.cos(t * math.pi) * (2.1 * math.pi / span)
+        rot_y = -math.atan(slope)
+
+        # Timber deck plank
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(x, 0, arch_y))
+        plank = bpy.context.active_object
+        plank.scale = (span / segs * 1.06, width, 0.28)
+        plank.rotation_euler = (0, rot_y, 0)
+        plank.data.materials.append(wood_mat)
+
+        # Stone side arch curbs
+        for side in (-1, 1):
+            bpy.ops.mesh.primitive_cube_add(
+                size=1.0, location=(x, side * (width * 0.52), arch_y - 0.08)
+            )
+            curb = bpy.context.active_object
+            curb.scale = (span / segs * 1.08, 0.26, 0.52)
+            curb.rotation_euler = (0, rot_y, 0)
+            curb.data.materials.append(stone_mat)
+
+            # Balustrade posts every 3rd segment
+            if i % 3 == 0 or i == segs - 1:
+                bpy.ops.mesh.primitive_cylinder_add(
+                    vertices=8,
+                    radius=0.09,
+                    depth=0.95,
+                    location=(x, side * (width * 0.52), arch_y + 0.62),
+                )
+                post = bpy.context.active_object
+                post.data.materials.append(stone_mat)
+
+                bpy.ops.mesh.primitive_ico_sphere_add(
+                    subdivisions=1,
+                    radius=0.12,
+                    location=(x, side * (width * 0.52), arch_y + 1.14),
+                )
+                orb = bpy.context.active_object
+                orb.data.materials.append(gold_mat)
+
+            # Handrail bar
+            bpy.ops.mesh.primitive_cube_add(
+                size=1.0, location=(x, side * (width * 0.52), arch_y + 1.02)
+            )
+            rail = bpy.context.active_object
+            rail.scale = (span / segs * 1.08, 0.14, 0.12)
+            rail.rotation_euler = (0, rot_y, 0)
+            rail.data.materials.append(stone_mat)
+
+    export_glb("garden_bridge.glb")
+
+
+# ---------------------------------------------------------------------------
+# 11. Soaring Sunrise Bird
+# ---------------------------------------------------------------------------
+def build_flock_bird():
+    clear_scene()
+    feather_mat = make_pbr_material("BirdFeather", (0.98, 0.96, 0.94), roughness=0.58)
+    wingtip_mat = make_pbr_material("BirdWingtip", (0.28, 0.30, 0.36), roughness=0.62)
+
+    # Sleek tapered body
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.22, location=(0, 0, 0))
+    body = bpy.context.active_object
+    body.scale = (0.75, 2.1, 0.62)
+    body.data.materials.append(feather_mat)
+    set_smooth(body)
+
+    # Graceful swept wings
+    for side in (-1, 1):
+        bpy.ops.mesh.primitive_cube_add(
+            size=1.0, location=(side * 0.62, -0.05, 0.14)
+        )
+        wing = bpy.context.active_object
+        wing.scale = (1.15, 0.42, 0.06)
+        wing.rotation_euler = (0.05, side * -0.24, side * -0.18)
+        wing.data.materials.append(feather_mat)
+        set_smooth(wing)
+
+        bpy.ops.mesh.primitive_cube_add(
+            size=1.0, location=(side * 1.24, -0.18, 0.24)
+        )
+        tip = bpy.context.active_object
+        tip.scale = (0.48, 0.26, 0.045)
+        tip.rotation_euler = (0.04, side * -0.12, side * -0.28)
+        tip.data.materials.append(wingtip_mat)
+        set_smooth(tip)
+
+    export_glb("flock_bird.glb")
+
+
 if __name__ == "__main__":
     build_floating_island()
     build_blossom_tree()
@@ -547,4 +871,9 @@ if __name__ == "__main__":
     build_hot_air_balloon()
     build_marble_arch()
     build_fluffy_cloud()
-    print("[blender] all 6 realistic PBR .glb models generated successfully!")
+    build_flower_bed()
+    build_garden_gazebo()
+    build_stone_lantern()
+    build_garden_bridge()
+    build_flock_bird()
+    print("[blender] all 11 realistic PBR .glb models generated successfully!")
