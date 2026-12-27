@@ -44,6 +44,7 @@ export function Header() {
   return (
     <header
       aria-hidden={!revealed}
+      inert={!revealed}
       className={cn(
         "fixed inset-x-0 top-0 z-50 border-b transition-all duration-500 ease-out",
         revealed
