@@ -26,13 +26,13 @@ export function Vision() {
         <div className="mt-9 space-y-6 text-pretty text-xl leading-relaxed text-muted sm:text-2xl">
           <Reveal delay={0.2}>
             <p>
-              We are building a growing ecosystem of digital products designed
+              We are growing an open collection of community projects designed
               to simplify learning, productivity, and everyday life.
             </p>
           </Reveal>
           <Reveal delay={0.3}>
             <p>
-              Each new project expands the Intruct ecosystem while staying true
+              Each new project expands the Intruct directory while staying true
               to one principle:{" "}
               <span className="text-gradient font-semibold">
                 build software people actually want to use.

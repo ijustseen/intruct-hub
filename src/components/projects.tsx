@@ -10,7 +10,7 @@ export function Projects() {
   return (
     <Section id="projects" bg="subtle">
       <div className="flex flex-col gap-14">
-        <SectionHeading eyebrow="Featured" title="Projects" />
+        <SectionHeading eyebrow="Directory" title="Projects" />
 
         <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {projects.map((project) => {

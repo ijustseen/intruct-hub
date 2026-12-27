@@ -18,10 +18,32 @@ export function Typewriter({
 }: TypewriterProps) {
   const [output, setOutput] = useState("");
   const [started, setStarted] = useState(false);
+  const [inView, setInView] = useState(false);
 
+  const containerRef = useRef<HTMLSpanElement>(null);
   const indexRef = useRef(0);
 
   useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView) return;
+
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -50,10 +72,14 @@ export function Typewriter({
       clearTimeout(start);
       clearInterval(interval);
     };
-  }, [text, delay, speed]);
+  }, [inView, text, delay, speed]);
 
   return (
-    <span className={cn("inline-block", className)} aria-label={text}>
+    <span
+      ref={containerRef}
+      className={cn("inline-block", className)}
+      aria-label={text}
+    >
       <span aria-hidden="true">{output}</span>
       <span
         aria-hidden="true"

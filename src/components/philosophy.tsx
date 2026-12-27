@@ -24,16 +24,16 @@ export function Philosophy() {
         <div className="mt-10 space-y-6 text-pretty text-xl leading-relaxed text-muted sm:text-2xl">
           <Reveal delay={0.15}>
             <p>
-              Every product starts with a{" "}
+              Every project starts with a{" "}
               <span className="font-semibold text-foreground">real problem.</span>
             </p>
           </Reveal>
           <Reveal delay={0.25}>
             <p>
-              Instead of chasing trends, we focus on creating software that
-              people genuinely need and enjoy using. We believe good products
-              should feel intuitive, perform well, and solve problems without
-              unnecessary complexity.
+              Instead of chasing trends, our community focuses on creating
+              software that people genuinely need and enjoy using. We believe
+              good software should feel intuitive, perform well, and solve
+              problems without unnecessary complexity.
             </p>
           </Reveal>
           <Reveal delay={0.35}>

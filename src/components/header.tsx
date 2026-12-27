@@ -9,14 +9,25 @@ import { navLinks, siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export function Header() {
-  const [scrolled, setScrolled] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      const threshold = window.innerHeight * 0.72;
+      const isPastVoid = window.scrollY > threshold;
+      setRevealed(isPastVoid);
+      if (!isPastVoid) {
+        setOpen(false);
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -32,11 +43,12 @@ export function Header() {
 
   return (
     <header
+      aria-hidden={!revealed}
       className={cn(
-        "sticky top-0 z-50 transition-all duration-300",
-        scrolled
-          ? "border-b border-card-border bg-background/80 backdrop-blur-xl"
-          : "border-b border-transparent bg-transparent",
+        "fixed inset-x-0 top-0 z-50 border-b transition-all duration-500 ease-out",
+        revealed
+          ? "translate-y-0 border-card-border bg-background/80 opacity-100 backdrop-blur-xl"
+          : "pointer-events-none -translate-y-full border-transparent bg-transparent opacity-0",
       )}
     >
       <Container className="flex h-16 items-center justify-between">

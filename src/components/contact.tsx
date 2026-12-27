@@ -53,8 +53,8 @@ export function Contact() {
 
         <Reveal>
           <p className="max-w-xl text-pretty text-lg leading-relaxed text-muted">
-            Have a question, an idea, or want to collaborate? Reach out — we
-            usually reply within a day.
+            Have a question, an idea, or want to contribute a project to the
+            community? Reach out — we&apos;re always glad to connect.
           </p>
         </Reveal>
 

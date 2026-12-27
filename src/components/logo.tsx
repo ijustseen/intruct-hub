@@ -74,7 +74,7 @@ export function Logo({
           </span>
           {subtitle && (
             <span className="mt-1 text-[0.6rem] font-medium uppercase tracking-[0.28em] text-muted-2">
-              Software Studio
+              Project Community
             </span>
           )}
         </span>
