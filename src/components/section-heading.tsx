@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 type SectionHeadingProps = {
   eyebrow?: string;
   title: React.ReactNode;
+  description?: React.ReactNode;
   align?: "left" | "center";
   className?: string;
 };
@@ -10,6 +11,7 @@ type SectionHeadingProps = {
 export function SectionHeading({
   eyebrow,
   title,
+  description,
   align = "left",
   className,
 }: SectionHeadingProps) {
@@ -30,6 +32,11 @@ export function SectionHeading({
       <h2 className="max-w-3xl text-balance text-4xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-5xl md:text-[3.4rem]">
         {title}
       </h2>
+      {description && (
+        <p className="max-w-2xl text-pretty text-lg leading-relaxed text-muted">
+          {description}
+        </p>
+      )}
     </div>
   );
 }

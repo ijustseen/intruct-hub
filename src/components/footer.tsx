@@ -19,12 +19,13 @@ export function Footer() {
           <div className="max-w-sm">
             <Logo subtitle size={34} />
             <p className="mt-5 text-pretty text-sm leading-relaxed text-muted">
-              Building software that solves real problems.
+              {siteConfig.tagline}
             </p>
           </div>
 
           <nav className="flex flex-col gap-3.5">
             <FooterLink href="#projects">Projects</FooterLink>
+            <FooterLink href="#contributors">Contributors</FooterLink>
             <FooterSocial
               href={siteConfig.linkedin}
               icon={<LinkedInIcon className="h-[18px] w-[18px]" />}
@@ -48,7 +49,7 @@ export function Footer() {
 
         <div className="flex items-center justify-between border-t border-card-border pt-7">
           <p className="text-sm text-muted-2">© 2026 Intruct</p>
-          <p className="text-sm text-muted-2">Made with care.</p>
+          <p className="text-sm text-muted-2">Built by the community.</p>
         </div>
       </Container>
     </footer>

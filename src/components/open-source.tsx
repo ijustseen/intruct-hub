@@ -28,8 +28,8 @@ export function OpenSource() {
             </h2>
 
             <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-muted sm:text-xl">
-              We believe in sharing knowledge and contributing back to the
-              developer community whenever possible.
+              We build in the open, share knowledge, and welcome anyone who
+              wants to contribute or maintain a project together.
             </p>
 
             <div className="mt-11">

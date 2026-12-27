@@ -9,14 +9,27 @@ import { navLinks, siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export function Header() {
-  const [scrolled, setScrolled] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      const hero = document.getElementById("top");
+      const isPastVoid = hero
+        ? hero.getBoundingClientRect().top <= window.innerHeight * 0.35
+        : window.scrollY > window.innerHeight * 2.75;
+      setRevealed(isPastVoid);
+      if (!isPastVoid || window.innerWidth >= 1024) {
+        setOpen(false);
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -32,11 +45,13 @@ export function Header() {
 
   return (
     <header
+      aria-hidden={!revealed}
+      inert={!revealed}
       className={cn(
-        "sticky top-0 z-50 transition-all duration-300",
-        scrolled
-          ? "border-b border-card-border bg-background/80 backdrop-blur-xl"
-          : "border-b border-transparent bg-transparent",
+        "fixed inset-x-0 top-0 z-50 border-b transition-all duration-500 ease-out",
+        revealed
+          ? "translate-y-0 border-card-border bg-background/80 opacity-100 backdrop-blur-xl"
+          : "pointer-events-none -translate-y-full border-transparent bg-transparent opacity-0",
       )}
     >
       <Container className="flex h-16 items-center justify-between">
@@ -48,7 +63,7 @@ export function Header() {
           <Logo />
         </a>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-1 lg:flex">
           {navLinks.map((link) => (
             <a
               key={link.href}
@@ -77,7 +92,7 @@ export function Header() {
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle menu"
             aria-expanded={open}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-card-border text-muted transition-colors hover:text-foreground md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-card-border text-muted transition-colors hover:text-foreground lg:hidden"
           >
             {open ? (
               <CloseIcon className="h-5 w-5" />
@@ -90,9 +105,12 @@ export function Header() {
 
       {/* Mobile menu */}
       <div
+        inert={!open}
         className={cn(
-          "overflow-hidden border-t border-card-border bg-background/95 backdrop-blur-xl transition-all duration-300 md:hidden",
-          open ? "max-h-96" : "max-h-0 border-t-0",
+          "border-t border-card-border bg-background/95 backdrop-blur-xl transition-all duration-300 lg:hidden",
+          open
+            ? "max-h-[calc(100svh-4rem)] overflow-y-auto"
+            : "max-h-0 overflow-hidden border-t-0",
         )}
       >
         <Container className="flex flex-col gap-1 py-4">

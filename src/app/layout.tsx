@@ -15,24 +15,31 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://intruct.com"),
   title: {
-    default: "Intruct — Building software that solves real problems",
+    default: "Intruct — Community project directory",
     template: "%s — Intruct",
   },
   description:
-    "Intruct is an independent software studio creating modern digital products. From AI-powered learning tools to practical everyday services, we build software that is fast, simple, and genuinely useful.",
+    "Intruct is a developer community and directory of projects maintained by ijustseen, Gandalf-Rus, and other contributors — fast, simple, and genuinely useful software.",
   keywords: [
     "Intruct",
-    "software studio",
+    "developer community",
+    "open source",
+    "ijustseen",
+    "Gandalf-Rus",
     "StudiWohnkarte",
     "Intruct AI",
     "AI learning",
     "student housing Austria",
   ],
-  authors: [{ name: "Intruct" }],
+  authors: [
+    { name: "ijustseen", url: "https://github.com/ijustseen" },
+    { name: "Gandalf-Rus", url: "https://github.com/Gandalf-Rus" },
+    { name: "Intruct Community", url: "https://github.com/intruct" },
+  ],
   openGraph: {
-    title: "Intruct — Building software that solves real problems",
+    title: "Intruct — Community project directory",
     description:
-      "An independent software studio creating modern digital products — fast, simple, and genuinely useful.",
+      "A community directory of projects maintained by ijustseen, Gandalf-Rus, and others.",
     type: "website",
     siteName: "Intruct",
   },
@@ -40,7 +47,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Intruct",
     description:
-      "An independent software studio creating modern digital products.",
+      "A community directory of projects maintained by ijustseen, Gandalf-Rus, and others.",
   },
 };
 
@@ -48,8 +55,7 @@ const themeScript = `
 (function () {
   try {
     var stored = localStorage.getItem('theme');
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var theme = stored || (prefersDark ? 'dark' : 'light');
+    var theme = stored || 'dark';
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {

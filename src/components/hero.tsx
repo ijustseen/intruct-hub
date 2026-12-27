@@ -13,7 +13,7 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="bg-noise relative flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-background"
+      className="bg-noise relative flex min-h-[100svh] items-center overflow-hidden bg-background pt-16 scroll-mt-0"
     >
       <Aurora variant="duo" />
       <GridBackground variant="dots" />
@@ -29,17 +29,17 @@ export function Hero() {
         <Reveal direction="up" delay={0.15}>
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-card-border bg-card/70 px-4 py-1.5 text-xs font-medium text-muted backdrop-blur sm:mb-7">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent shadow-[0_0_10px_var(--glow)]" />
-            Independent software studio
+            Community project hub
           </div>
         </Reveal>
 
         <h1 className="max-w-4xl text-balance text-[2.25rem] font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl sm:leading-[1.04] md:text-6xl lg:text-[4rem] lg:leading-[1.0]">
-          <AnimatedText text="Building software that solves" />
+          <AnimatedText text="Community projects solving" />
           <br />
           <Typewriter
             text="real problems."
             className="text-gradient"
-            delay={1000}
+            delay={700}
             speed={45}
           />
         </h1>
@@ -50,10 +50,27 @@ export function Hero() {
           className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-muted sm:text-lg md:text-xl"
         >
           <p>
-            Intruct is an independent software studio creating modern digital
-            products. From AI-powered learning tools to practical everyday
-            services, we build software that is fast, simple, and genuinely
-            useful.
+            Intruct is a directory of projects maintained by{" "}
+            <a
+              href="https://github.com/ijustseen"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-foreground underline decoration-card-border-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+            >
+              ijustseen
+            </a>
+            ,{" "}
+            <a
+              href="https://github.com/Gandalf-Rus"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-foreground underline decoration-card-border-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+            >
+              Gandalf-Rus
+            </a>
+            , and other contributors. From AI-powered learning tools to
+            practical everyday services, we build software that is fast, simple,
+            and genuinely useful.
           </p>
         </Reveal>
 

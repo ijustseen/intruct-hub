@@ -1,6 +1,6 @@
 export const siteConfig = {
   name: "Intruct",
-  tagline: "Building software that solves real problems.",
+  tagline: "A community directory of projects built together.",
   github: "https://github.com/intruct",
   linkedin: "https://www.linkedin.com/company/intruct/",
   email: "anordgame@gmail.com",
@@ -8,6 +8,7 @@ export const siteConfig = {
 
 export const navLinks = [
   { label: "Projects", href: "#projects" },
+  { label: "Contributors", href: "#contributors" },
   { label: "Philosophy", href: "#philosophy" },
   { label: "Technologies", href: "#technologies" },
   { label: "About", href: "#about" },
@@ -44,6 +45,37 @@ export const projects: Project[] = [
     href: "#",
     status: "soon",
     cta: "Coming Soon",
+  },
+];
+
+export type Contributor = {
+  handle: string;
+  role: string;
+  description: string;
+  href: string;
+  isCommunity?: boolean;
+};
+
+export const contributors: Contributor[] = [
+  {
+    handle: "ijustseen",
+    role: "Maintainer",
+    description: "Core maintainer building and coordinating Intruct projects.",
+    href: "https://github.com/ijustseen",
+  },
+  {
+    handle: "Gandalf-Rus",
+    role: "Maintainer",
+    description: "Core maintainer contributing to tools and community projects.",
+    href: "https://github.com/Gandalf-Rus",
+  },
+  {
+    handle: "And others",
+    role: "Community",
+    description:
+      "Intruct is open to developers, ideas, and new projects on GitHub.",
+    href: siteConfig.github,
+    isCommunity: true,
   },
 ];
 
