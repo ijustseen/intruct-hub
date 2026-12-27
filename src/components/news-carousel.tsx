@@ -52,6 +52,17 @@ export function NewsCarousel({
     goTo(activeIndex + 1);
   }, [activeIndex, goTo]);
 
+  // Keep keyboard focus off inactive cards when activeIndex changes
+  useEffect(() => {
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLElement &&
+      active.closest('article[aria-hidden="true"]')
+    ) {
+      active.blur();
+    }
+  }, [activeIndex]);
+
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
