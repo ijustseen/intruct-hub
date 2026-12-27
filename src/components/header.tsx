@@ -17,7 +17,7 @@ export function Header() {
       const threshold = window.innerHeight * 0.72;
       const isPastVoid = window.scrollY > threshold;
       setRevealed(isPastVoid);
-      if (!isPastVoid) {
+      if (!isPastVoid || window.innerWidth >= 1024) {
         setOpen(false);
       }
     };
