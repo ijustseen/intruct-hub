@@ -61,7 +61,7 @@ export function Header() {
           <Logo />
         </a>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-1 lg:flex">
           {navLinks.map((link) => (
             <a
               key={link.href}
@@ -90,7 +90,7 @@ export function Header() {
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle menu"
             aria-expanded={open}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-card-border text-muted transition-colors hover:text-foreground md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-card-border text-muted transition-colors hover:text-foreground lg:hidden"
           >
             {open ? (
               <CloseIcon className="h-5 w-5" />
@@ -104,7 +104,7 @@ export function Header() {
       {/* Mobile menu */}
       <div
         className={cn(
-          "overflow-hidden border-t border-card-border bg-background/95 backdrop-blur-xl transition-all duration-300 md:hidden",
+          "overflow-hidden border-t border-card-border bg-background/95 backdrop-blur-xl transition-all duration-300 lg:hidden",
           open ? "max-h-96" : "max-h-0 border-t-0",
         )}
       >
