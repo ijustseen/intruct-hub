@@ -14,8 +14,10 @@ export function Header() {
 
   useEffect(() => {
     const onScroll = () => {
-      const threshold = window.innerHeight * 0.72;
-      const isPastVoid = window.scrollY > threshold;
+      const hero = document.getElementById("top");
+      const isPastVoid = hero
+        ? hero.getBoundingClientRect().top <= window.innerHeight * 0.35
+        : window.scrollY > window.innerHeight * 2.75;
       setRevealed(isPastVoid);
       if (!isPastVoid || window.innerWidth >= 1024) {
         setOpen(false);
